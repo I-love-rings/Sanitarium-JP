@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # インストーラは .NET Framework 4 の csc.exe でビルドするため Windows で実行する。
+    # 訳文・exe の差分・フォント（patch_data/）はゲームのデータが無いと作れないので、リポジトリにあるものを使う。
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $ver = $env:TAG.TrimStart('v')
+          python tools/make_release.py --version $ver
+
+      - name: Create or update release
+        shell: pwsh
+        run: |
+          $ver = $env:TAG.TrimStart('v')
+          $zip = "配布用/Sanitarium_JP_Patch_v$ver.zip"
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG $zip --clobber
+          } else {
+            gh release create $env:TAG $zip --title "Sanitarium 日本語化パッチ $env:TAG" --notes-file docs/release_notes.md
+          }

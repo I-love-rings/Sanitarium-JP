@@ -1,0 +1,4 @@
+*.ttf binary
+*.dat binary
+*.patch binary
+*.tsv text eol=lf

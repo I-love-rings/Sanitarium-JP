@@ -1,0 +1,10 @@
+# ゲーム由来のデータ・英語原文・ビルド結果（公開しない）
+work/
+配布用/
+__pycache__/
+*.exe
+hook/jp_hook.obj
+# 英語の原文を含む作業ファイル（公開用の訳文は translation/strings_ja.json）
+translation/translation_ja.json
+translation/translation_ja_failed.txt
+translation/consistency_report.txt
